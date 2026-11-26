@@ -397,6 +397,7 @@ public:
 
 		if (a_event->opening)
 		{
+			EndAhegaoUnequipTongue(npc, true);
 			AhegaoWhenNPCNotTalking(npc->GetHandle());
 		}
 		else
