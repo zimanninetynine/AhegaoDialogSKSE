@@ -7,6 +7,7 @@ static std::vector<RE::TESObjectARMO*> g_armors;
 static float g_chanceToActivate = 20.0f;
 static bool g_onlyFemale = true;
 static bool g_unequipSlotOnAhegaoStart = true;
+static int g_tongueSlot = 55; // Default slot for tongue armor
 
 struct TongueState {
 	RE::TESObjectARMO* currentArmor = nullptr;
@@ -360,6 +361,16 @@ public:
 		}
 	}
 
+	RE::TESObjectARMO* GetWornArmorInSlot(RE::Actor* actor, std::uint32_t slotNumber)
+	{
+		if (!actor) return nullptr;
+
+		if (slotNumber < 30 || slotNumber > 61) return nullptr;
+
+		const auto mask = static_cast<RE::BGSBipedObjectForm::BipedObjectSlot>(1u << (slotNumber - 30));
+		return actor->GetWornArmor(mask);
+	}
+
 	// ---------------------------------------------------------------
 	// Event handler
 	// ---------------------------------------------------------------
@@ -397,7 +408,14 @@ public:
 
 		if (a_event->opening)
 		{
-			EndAhegaoUnequipTongue(npc, true);
+			// Unequip any tongue on dialog start
+			auto* equipManager = RE::ActorEquipManager::GetSingleton();
+			if (equipManager) {
+				auto* wornArmor = GetWornArmorInSlot(npc, g_tongueSlot);
+				if (wornArmor && std::find(g_armors.begin(), g_armors.end(), wornArmor) != g_armors.end()) {
+					equipManager->UnequipObject(npc, wornArmor, nullptr, 1, nullptr, true, true, false, true);
+				}
+			}
 			AhegaoWhenNPCNotTalking(npc->GetHandle());
 		}
 		else
